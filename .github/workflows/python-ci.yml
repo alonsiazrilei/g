@@ -1,0 +1,43 @@
+# 1. WORKFLOW NAME
+# Appears in the "Actions" tab on GitHub so you know which pipeline ran.
+name: Python CI
+
+# 2. TRIGGER EVENTS (When should this run?)
+# Tells GitHub which repository events start this automation.
+on:
+  # Run whenever code is pushed directly to the 'main' branch
+  push:
+    branches: [ main ]
+  # Run whenever someone opens or updates a Pull Request targeting 'main'
+  pull_request:
+    branches: [ main ]
+
+# 3. JOBS (What work needs to be done?)
+# A workflow can contain one or multiple jobs. By default, jobs run in parallel.
+jobs:
+  # 'test' is the internal ID of this job (you can name it anything, like 'build' or 'lint')
+  test:
+    # Choose the virtual machine (Runner) OS. GitHub spins up a brand-new, empty VM for every run.
+    runs-on: ubuntu-latest
+
+    # 4. STEPS (The sequential list of tasks inside this job)
+    # Steps run one after another from top to bottom on the same virtual machine.
+    steps:
+      # STEP 1: Download your code onto the empty virtual machine.
+      # 'uses' runs a pre-built, reusable Action created by GitHub or the community.
+      - name: Checkout repository code
+        uses: actions/checkout@v6
+
+      # STEP 2: Install a specific version of Python on the runner.
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        # 'with' passes configuration inputs into the pre-built Action above.
+        with:
+          python-version: '3.12'
+
+      # STEP 3: Execute your Python unit tests.
+      # 'run' executes a standard terminal/shell command directly on the Ubuntu VM.
+      # -m unittest discover: automatically finds all files named 'test*.py' and runs them.
+      # -v: verbose mode (prints each individual test name and 'ok' or 'FAIL').
+      - name: Run unit tests
+        run: python -m unittest discover -v
